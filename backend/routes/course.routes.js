@@ -1,42 +1,42 @@
-// backend/routes/course.routes.js
 const express = require('express');
 const router = express.Router();
-const { authMiddleware } = require('../middleware/auth');
+const { authMiddleware, requireRole } = require('../middleware/auth');
 const courseController = require('../controllers/course.controller');
 const lecturerCourseController = require('../controllers/lecturerCourse.controller');
 const studentEnrollmentController = require('../controllers/studentEnrollment.controller');
 
-// All routes require authentication
+const adminOnly = requireRole(['admin']);
+const lecturerOnly = requireRole(['lecturer']);
+const studentOnly = requireRole(['student']);
+
 router.use(authMiddleware);
 
-// ============ COURSE MANAGEMENT ============
+// Course management
 router.get('/courses/level', courseController.getCoursesByLevel);
 router.get('/courses/all', courseController.getAllCourses);
-router.post('/courses', courseController.createCourse);
-router.post('/courses/bulk', courseController.bulkCreateCourses);
+router.post('/courses', adminOnly, courseController.createCourse);
+router.post('/courses/bulk', adminOnly, courseController.bulkCreateCourses);
 router.get('/courses/:id', courseController.getCourseById);
-router.put('/courses/:id', courseController.updateCourse);
-router.delete('/courses/:id', courseController.deleteCourse);
+router.put('/courses/:id', adminOnly, courseController.updateCourse);
+router.delete('/courses/:id', adminOnly, courseController.deleteCourse);
 
-// ============ LECTURER COURSE REGISTRATION ============
-router.get('/lecturer/courses/available', lecturerCourseController.getAvailableCourses);
-router.post('/lecturer/courses/register', lecturerCourseController.registerCourses);
-router.get('/lecturer/my-courses', lecturerCourseController.getMyCourses);
-router.get('/lecturer/courses/:courseId', lecturerCourseController.getCourseDetails);
-router.put('/lecturer/courses/:courseId/status', lecturerCourseController.updateCourseStatus);
+// Lecturer course registration
+router.get('/lecturer/courses/available', lecturerOnly, lecturerCourseController.getAvailableCourses);
+router.post('/lecturer/courses/register', lecturerOnly, lecturerCourseController.registerCourses);
+router.get('/lecturer/my-courses', lecturerOnly, lecturerCourseController.getMyCourses);
+router.get('/lecturer/courses/:courseId', lecturerOnly, lecturerCourseController.getCourseDetails);
+router.put('/lecturer/courses/:courseId/status', lecturerOnly, lecturerCourseController.updateCourseStatus);
+router.delete('/lecturer/unregister-course', lecturerOnly, lecturerCourseController.unregisterCourse);
+router.delete('/lecturer/unregister-courses/bulk', lecturerOnly, lecturerCourseController.bulkUnregisterCourses);
 
-// ============ LECTURER UNREGISTER FROM COURSE (DELETE) ============
-router.delete('/lecturer/unregister-course', lecturerCourseController.unregisterCourse);
-router.delete('/lecturer/unregister-courses/bulk', lecturerCourseController.bulkUnregisterCourses);
+// Lecturer student management
+router.get('/lecturer/students', lecturerOnly, lecturerCourseController.getMyStudents);
+router.get('/lecturer/student/:studentId', lecturerOnly, lecturerCourseController.getStudentDetails);
 
-// ============ LECTURER STUDENT MANAGEMENT ============
-router.get('/lecturer/students', lecturerCourseController.getMyStudents);
-router.get('/lecturer/student/:studentId', lecturerCourseController.getStudentDetails);
-
-// ============ STUDENT COURSE REGISTRATION ============
+// Student course registration
 router.get('/student/courses/available', studentEnrollmentController.getAvailableCourses);
-router.post('/student/courses/register', studentEnrollmentController.registerCourses);
+router.post('/student/courses/register', studentOnly, studentEnrollmentController.registerCourses);
 router.get('/student/my-courses', studentEnrollmentController.getMyCourses);
-router.delete('/student/drop-course', studentEnrollmentController.dropCourse);
+router.delete('/student/drop-course', studentOnly, studentEnrollmentController.dropCourse);
 
 module.exports = router;
