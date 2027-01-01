@@ -1,0 +1,41 @@
+:root {
+  --navy: #14285a;
+  --blue: #2457d6;
+  --bg: #f3f6fb;
+  --card: #ffffff;
+  --text: #1a2236;
+  --muted: #5b6680;
+  --border: #d5dded;
+  --error: #b42318;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+
+.auth { min-height: 100svh; display: grid; place-items: center; padding: 16px; background: var(--navy); }
+.card { width: 100%; max-width: 400px; background: var(--card); border-radius: 12px; padding: 24px; display: grid; gap: 16px; }
+.card h1 { color: var(--navy); font-size: 1.5rem; }
+.muted { color: var(--muted); }
+.field { display: grid; gap: 6px; font-weight: 600; }
+.field input { font: inherit; font-weight: 400; padding: 12px; border: 1px solid var(--border); border-radius: 8px; width: 100%; }
+.check { display: flex; gap: 8px; align-items: center; }
+.btn { font: inherit; font-weight: 600; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--blue); color: #fff; cursor: pointer; }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+input:focus-visible, .btn:focus-visible, .nav a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.error { color: var(--error); }
+
+.shell { min-height: 100svh; display: grid; grid-template-columns: 220px 1fr; grid-template-rows: auto 1fr; }
+.topbar { grid-column: 1 / -1; background: var(--navy); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.nav { background: var(--card); border-right: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.nav a { color: var(--text); text-decoration: none; padding: 10px 12px; border-radius: 8px; }
+.nav a.active { background: var(--blue); color: #fff; font-weight: 600; }
+.content { padding: 24px 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+
+@media (max-width: 700px) {
+  .shell { display: block; padding-bottom: 72px; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; flex-direction: row; justify-content: space-around; padding: 8px 4px; border-right: 0; border-top: 1px solid var(--border); }
+  .nav a { font-size: 0.75rem; padding: 10px 6px; text-align: center; }
+}
